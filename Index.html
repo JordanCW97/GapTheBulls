@@ -59,6 +59,14 @@
             text-align: right;
         }
 
+        #difficultyIndicator {
+            top: 60px;
+            left: 20px;
+            font-size: 16px;
+            color: #ff6600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
         #audioToggle {
             position: absolute;
             top: 20px;
@@ -122,7 +130,7 @@
             z-index: 20;
         }
 
-        #mainMenu {
+        #mainMenu, #difficultySelect {
             position: absolute;
             top: 50%;
             left: 50%;
@@ -137,6 +145,12 @@
             align-items: center;
             justify-content: center;
             gap: 40px;
+        }
+
+        #difficultySelect {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
         }
 
         #howToPlay, #credits {
@@ -217,6 +231,13 @@
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
         }
 
+        .difficulty-title {
+            color: #ff6600;
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
         .menu-title-image {
             max-width: 100%;
             width: 300px;
@@ -224,7 +245,6 @@
             margin-bottom: 30px;
             filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.7));
         }
-
 
         .menu-button {
             background: #ff6600;
@@ -244,6 +264,42 @@
 
         .menu-button:hover {
             background: #e55a00;
+        }
+
+        .difficulty-button {
+            background: #ff6600;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            display: block;
+            width: 250px;
+            margin: 10px auto;
+            touch-action: manipulation;
+        }
+
+        .difficulty-button:hover {
+            background: #e55a00;
+            transform: scale(1.05);
+        }
+
+        .difficulty-button.charlotte {
+            background: #ff1493;
+        }
+
+        .difficulty-button.charlotte:hover {
+            background: #e61280;
+        }
+
+        .difficulty-description {
+            font-size: 14px;
+            color: #cccccc;
+            margin-top: 5px;
+            line-height: 1.3;
         }
 
         .back-button {
@@ -334,6 +390,12 @@
                 top: 15px;
             }
 
+            #difficultyIndicator {
+                font-size: 12px;
+                top: 50px;
+                left: 15px;
+            }
+
             #instructions {
                 font-size: 12px;
                 top: 50px;
@@ -360,13 +422,23 @@
                 font-size: 28px;
             }
 
+            .difficulty-title {
+                font-size: 24px;
+            }
+
             .driver-image {
                 width: 80px;
             }
 
-            #mainMenu, #howToPlay, #credits {
+            #mainMenu, #difficultySelect, #howToPlay, #credits {
                 padding: 20px;
                 gap: 20px;
+            }
+
+            .difficulty-button {
+                width: 200px;
+                font-size: 16px;
+                padding: 12px 24px;
             }
         }
 
@@ -375,10 +447,20 @@
                 font-size: 24px;
             }
 
+            .difficulty-title {
+                font-size: 20px;
+            }
+
             .menu-button {
                 font-size: 16px;
                 padding: 12px 24px;
                 width: 150px;
+            }
+
+            .difficulty-button {
+                width: 180px;
+                font-size: 14px;
+                padding: 10px 20px;
             }
 
             .driver-image {
@@ -395,6 +477,7 @@
 
     <div id="score" class="ui">Championship points: 0</div>
     <div id="speedIndicator" class="ui">Speed: 0 km/h</div>
+    <div id="difficultyIndicator" class="ui" style="display: none;"></div>
     <div id="instructions" class="ui">
         Hold to Jump Higher<br>
     </div>
@@ -407,11 +490,29 @@
         <img id="landoImg" class="driver-image lando" style="display: none;">
         <div class="menu-center">
             <img src="./Resources/Art/Title.png" alt="Gap The Bulls Title" class="menu-title-image">
-            <button class="menu-button" onclick="startGame()">Play</button>
+            <button class="menu-button" onclick="showDifficultySelect()">Play</button>
             <button class="menu-button" onclick="showHowToPlay()">How to Play</button>
             <button class="menu-button" onclick="showCredits()">Credits</button>
         </div>
         <img id="maxImg" class="driver-image max" style="display: none;">
+    </div>
+
+    <div id="difficultySelect">
+        <div class="menu-center">
+            <h1 class="difficulty-title">Select Difficulty</h1>
+
+            <button class="difficulty-button" onclick="startGame('normal')">
+                Normal Mode
+                <div class="difficulty-description">Standard challenge - Full speed ahead!</div>
+            </button>
+
+            <button class="difficulty-button charlotte" onclick="startGame('charlotte')">
+                Charlotte Mode
+                <div class="difficulty-description">Gentler pace - Great for Lando fans!</div>
+            </button>
+
+            <button class="menu-button back-button" onclick="showMainMenu()">Back</button>
+        </div>
     </div>
 
     <div id="howToPlay">
@@ -424,6 +525,10 @@
             <p>• Hold Click/Tap for higher jumps</p>
             <p>• Quick tap for small hops</p>
             <p>• Watch the charge bar above your car!</p>
+
+            <h3>Difficulty Modes:</h3>
+            <p>• <strong>Normal Mode:</strong> Full speed racing challenge</p>
+            <p>• <strong>Charlotte Mode:</strong> Relaxed pace, half the obstacle speed</p>
 
             <h3>Mobile Tips:</h3>
             <p>• Look for red warning indicators showing incoming obstacles</p>
@@ -505,6 +610,10 @@
     let isAudioMuted = false;
     let audioInitialized = false;
 
+    // Difficulty settings
+    let currentDifficulty = 'normal';
+    let difficultyMultiplier = 1.0;
+
     backgroundMusic.volume = 0.3;
 
     const TARGET_FPS = 60;
@@ -578,7 +687,7 @@
                 score: score
             })
         })
-            .then(response => response.json()) // ✅ Call .json()
+            .then(response => response.json())
             .then(data => {
                 console.log('Score submitted:', data);
                 nameInput.disabled = true;
@@ -682,6 +791,7 @@
     const activeQuotes = [];
     let obstacleSpawnRate = 1800;
     let obstacleSpeed = 800;
+    let baseObstacleSpeed = 800;
     let minObstacleGap = 0;
     let lastObstacleTime = 0;
     let difficultyLevel = 0;
@@ -702,7 +812,7 @@
         "No papaya rules here!",
         "Look at me now Zak!",
         "Oh look it's Liam Slowson!",
-        "Box this lap? Nah, I’m boxing rivals instead.",
+        "Box this lap? Nah, I'm boxing rivals instead.",
         "That's how it's done, baby!",
         "Maximum attack, let's go!",
         "Is that a Red Bull or a traffic cone?",
@@ -727,7 +837,8 @@
             warningZone = displayWidth * 0.75;
             perfectJumpZone = displayWidth * 0.5;
 
-            obstacleSpeed = Math.max(600, obstacleSpeed * 0.8);
+            baseObstacleSpeed = 600;
+            obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
             obstacleSpawnRate = Math.max(2000, obstacleSpawnRate * 1.2);
         } else {
             player.width = 50;
@@ -736,6 +847,9 @@
 
             warningZone = displayWidth * 0.4;
             perfectJumpZone = displayWidth * 0.25;
+
+            baseObstacleSpeed = 800;
+            obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
         }
 
         maxCar.width = player.width;
@@ -919,19 +1033,25 @@
         }
     }
 
-
     function showMainMenu() {
         gameState = 'menu';
         gameRunning = false;
         document.getElementById('mainMenu').style.display = 'flex';
+        document.getElementById('difficultySelect').style.display = 'none';
         document.getElementById('howToPlay').style.display = 'none';
         document.getElementById('credits').style.display = 'none';
         document.getElementById('gameOver').style.display = 'none';
         document.getElementById('score').style.display = 'none';
         document.getElementById('speedIndicator').style.display = 'none';
+        document.getElementById('difficultyIndicator').style.display = 'none';
         document.getElementById('instructions').style.display = 'none';
         document.getElementById('introText').style.display = 'none';
         updateDriverImages();
+    }
+
+    function showDifficultySelect() {
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('difficultySelect').style.display = 'flex';
     }
 
     function showHowToPlay() {
@@ -944,8 +1064,16 @@
         document.getElementById('credits').style.display = 'block';
     }
 
-    function startGame() {
+    function startGame(difficulty = 'normal') {
         startAudio();
+
+        // Set difficulty
+        currentDifficulty = difficulty;
+        if (difficulty === 'charlotte') {
+            difficultyMultiplier = 0.5; // Half speed for Charlotte mode
+        } else {
+            difficultyMultiplier = 1.0; // Normal speed
+        }
 
         gameState = 'intro';
         gameRunning = true;
@@ -962,11 +1090,13 @@
 
         if (isMobilePortrait) {
             obstacleSpawnRate = 2200;
-            obstacleSpeed = 600;
+            baseObstacleSpeed = 600;
         } else {
             obstacleSpawnRate = 1800;
-            obstacleSpeed = 800;
+            baseObstacleSpeed = 800;
         }
+
+        obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
 
         player.y = groundY - player.height;
         player.velocityY = 0;
@@ -983,11 +1113,17 @@
         obstacleClusterChance = isMobilePortrait ? 0.2 : 0.3;
 
         document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('difficultySelect').style.display = 'none';
         document.getElementById('gameOver').style.display = 'none';
         document.getElementById('score').style.display = 'block';
         document.getElementById('speedIndicator').style.display = 'block';
+        document.getElementById('difficultyIndicator').style.display = 'block';
         document.getElementById('instructions').style.display = 'none';
         document.getElementById('introText').style.display = 'block';
+
+        // Update difficulty indicator
+        const difficultyText = difficulty === 'charlotte' ? 'Charlotte Mode' : 'Normal Mode';
+        document.getElementById('difficultyIndicator').textContent = difficultyText;
 
         lastObstacleTime = gameTime + 1000;
         requestAnimationFrame(gameLoop);
@@ -1129,40 +1265,50 @@
             if (isMobilePortrait) {
                 if (difficultyLevel <= 10) {
                     obstacleSpawnRate = Math.max(1200, 2200 - (difficultyLevel * 80));
-                    obstacleSpeed = Math.min(1000, 600 + (difficultyLevel * 40));
+                    baseObstacleSpeed = Math.min(1000, 600 + (difficultyLevel * 40));
+                    obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
                     minObstacleGap = Math.max(120, 140 - (difficultyLevel * 2));
                     obstacleClusterChance = Math.min(0.5, 0.2 + (difficultyLevel * 0.02));
                 } else {
                     obstacleSpawnRate = Math.max(800, 1200 - ((difficultyLevel - 10) * 30));
-                    obstacleSpeed = Math.min(1400, 1000 + ((difficultyLevel - 10) * 40));
+                    baseObstacleSpeed = Math.min(1400, 1000 + ((difficultyLevel - 10) * 40));
+                    obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
                     minObstacleGap = Math.max(100, 120 - ((difficultyLevel - 10) * 2));
                     obstacleClusterChance = Math.min(0.7, 0.5 + ((difficultyLevel - 10) * 0.02));
                 }
             } else {
                 if (difficultyLevel <= 15) {
                     obstacleSpawnRate = Math.max(800, 1800 - (difficultyLevel * 80));
-                    obstacleSpeed = Math.min(1400, 800 + (difficultyLevel * 60));
+                    baseObstacleSpeed = Math.min(1400, 800 + (difficultyLevel * 60));
+                    obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
                     minObstacleGap = Math.max(90, Math.max(120, displayWidth * 0.15) - (difficultyLevel * 3));
                     obstacleClusterChance = Math.min(0.7, 0.3 + (difficultyLevel * 0.025));
                 } else {
                     obstacleSpawnRate = Math.max(400, 800 - ((difficultyLevel - 15) * 40));
-                    obstacleSpeed = Math.min(2000, 1400 + ((difficultyLevel - 15) * 80));
+                    baseObstacleSpeed = Math.min(2000, 1400 + ((difficultyLevel - 15) * 80));
+                    obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
                     minObstacleGap = Math.max(70, 90 - ((difficultyLevel - 15) * 2));
                     obstacleClusterChance = Math.min(0.9, 0.7 + ((difficultyLevel - 15) * 0.02));
                 }
             }
         }
 
-        if (gameTime - lastObstacleTime >= obstacleSpawnRate) {
+        // Adjust spawn rate for difficulty - slower speeds need longer intervals
+        const adjustedSpawnRate = obstacleSpawnRate / difficultyMultiplier;
+
+        if (gameTime - lastObstacleTime >= adjustedSpawnRate) {
+            // Adjust gap for difficulty - slower speeds need larger gaps
+            const adjustedMinGap = minObstacleGap / difficultyMultiplier;
+
             const canSpawn = obstacles.length === 0 ||
-                (displayWidth - obstacles[obstacles.length - 1].x) >= minObstacleGap;
+                (displayWidth - obstacles[obstacles.length - 1].x) >= adjustedMinGap;
 
             if (canSpawn) {
                 const shouldCluster = Math.random() < obstacleClusterChance;
 
                 if (shouldCluster && obstacles.length > 0) {
                     const clusterSize = 2 + Math.floor(Math.random() * (isMobilePortrait ? 2 : 3));
-                    const clusterGap = Math.max(40, minObstacleGap * 0.4);
+                    const clusterGap = Math.max(40, adjustedMinGap * 0.4);
 
                     for (let i = 0; i < clusterSize; i++) {
                         const x = displayWidth + (i * clusterGap);
@@ -1367,10 +1513,11 @@
 
         document.getElementById('gameOver').style.display = 'block';
         document.getElementById('speedIndicator').style.display = 'none';
+        document.getElementById('difficultyIndicator').style.display = 'none';
     }
 
     function restartGame() {
-        startGame();
+        startGame(currentDifficulty);
     }
 
     canvas.addEventListener('mousedown', (e) => {
