@@ -44,11 +44,11 @@ export let state = {
     obstacleClusterChance: 0.3,
 
     grandstandTimer: 0,
-    grandstandVisible: true,
-    grandstandX: 0,
-    grandstandSpeed: 0,
+    grandstandVisible: true,  
+    grandstandX: 800,        
+    grandstandSpeed: -240,  
     nextGrandstandInterval: 15000 + Math.random() * 5000,
-
+    
     warningZone: 0,
     perfectJumpZone: 0,
 
@@ -93,11 +93,6 @@ export function resetState() {
     state.obstacleSpawnRate = 1800;
     state.obstacleSpeed = 800;
     state.backgroundOffset = 0;
-    state.grandstandTimer = 0;
-    state.grandstandVisible = true;
-    state.grandstandX = 0;
-    state.grandstandSpeed = 0;
-    state.nextGrandstandInterval = 15000 + Math.random() * 5000;
 
     state.player.y = state.groundY - state.player.height;
     state.player.velocityY = 0;
@@ -107,4 +102,41 @@ export function resetState() {
     state.maxCar.x = 0;
     state.maxCar.speed = 0;
     state.maxCar.visible = true;
+
+    state.grandstandTimer = 0;
+    state.grandstandVisible = true;
+    state.grandstandX = 0;
+    state.grandstandSpeed = 0;
+    state.nextGrandstandInterval = 15000 + Math.random() * 5000;
 }
+
+state.startCharging = function() {
+    state.wantsToCharge = true;
+    if (state.player.grounded && !state.player.isCharging) {
+        state.player.isCharging = true;
+        state.player.chargeTime = state.gameTime;
+    }
+};
+
+state.stopCharging = function() {
+    state.wantsToCharge = false;
+    state.player.isCharging = false;
+    state.player.chargeTime = 0;
+};
+
+state.executeJump = function() {
+    if (state.player.isCharging && state.player.grounded) {
+        const chargeTime = state.gameTime - state.player.chargeTime;
+        const chargeRatio = Math.min(chargeTime / state.player.maxChargeTime, 1);
+        const jumpPower = state.player.minJumpPower + (state.player.maxJumpPower - state.player.minJumpPower) * chargeRatio;
+
+        state.player.velocityY = jumpPower;
+        state.player.grounded = false;
+        state.player.isCharging = false;
+        state.player.chargeTime = 0;
+
+        if (state.player.y >= state.groundY - state.player.height) {
+            state.player.y = state.groundY - state.player.height - 1;
+        }
+    }
+};

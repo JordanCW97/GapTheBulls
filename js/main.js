@@ -1,7 +1,9 @@
 import { showMainMenu } from './screens/mainMenu.js';
 import { initAudioElements } from './services/audio.js';
+import { loadAssets } from './services/assets.js';
 
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
     initAudioElements();
-    showMainMenu(); 
+    await loadAssets();  
+    showMainMenu();
 });

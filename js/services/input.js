@@ -1,5 +1,3 @@
-// js/services/input.js
-
 let onKeyDown, onKeyUp, onTouchStart, onTouchEnd, onMouseDown, onMouseUp;
 
 export function setupInputHandlers(startCallback, endCallback) {
