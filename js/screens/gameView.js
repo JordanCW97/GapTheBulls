@@ -555,9 +555,8 @@ async function showGameOver() {
         <p id="finalScore">Final Score: ${state.score}</p>
 
         <div style="margin-top: 20px;">
-            <input id="playerNameInput" type="text" placeholder="Enter your name" maxlength="12"
-                   style="padding: 8px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc;">
-            <button id="submitBtn" style="margin-left: 10px; padding: 8px 16px; background: #ff6600; color: white; border: none; border-radius: 5px; cursor: pointer;">Submit Score</button>
+            <input id="playerNameInput" type="text" placeholder="Enter your name" maxlength="12">
+            <button id="submitBtn">Submit Score</button>
         </div>
 
         <div id="highScoresContainer" style="margin-top: 20px; text-align: center;">
@@ -565,16 +564,16 @@ async function showGameOver() {
             <table id="highScoresTable" style="width: 100%; color: white; font-size: 14px; border-collapse: collapse;">
                 <thead>
                 <tr>
-                    <th style="text-align: left; padding: 4px;">Player</th>
-                    <th style="text-align: right; padding: 4px;">Score</th>
+                    <th style="text-align: left; padding: 4px; border-bottom: 1px solid #555; color: white;">Player</th>
+                    <th style="text-align: right; padding: 4px; border-bottom: 1px solid #555; color: white;">Score</th>
                 </tr>
                 </thead>
                 <tbody></tbody>
             </table>
         </div>
 
-        <button id="restartBtn" style="background: #ff6600; color: white; border: none; padding: 12px 24px; font-size: 18px; border-radius: 8px; cursor: pointer; margin: 10px;">Try Again</button>
-        <button id="menuBtn" style="background: #666; color: white; border: none; padding: 12px 24px; font-size: 18px; border-radius: 8px; cursor: pointer; margin: 10px;">Main Menu</button>
+        <button id="restartBtn">Try Again</button>
+        <button id="menuBtn">Main Menu</button>
     `;
 
     document.getElementById('submitBtn').onclick = async function() {
@@ -586,10 +585,14 @@ async function showGameOver() {
         try {
             await submitHighScore(playerName, state.score);
             nameInput.disabled = true;
+            document.getElementById('submitBtn').textContent = 'Submitted!';
+            document.getElementById('submitBtn').disabled = true;
 
-            // Reload high scores
+            // Reload high scores and add styling
             const scores = await fetchHighScores();
             renderHighScores('highScoresTable', scores);
+            applyTableStyling();
+            addTrophyToTopPlayer();
         } catch (error) {
             console.error('Failed to submit score:', error);
             alert("Failed to submit score. Please try again later.");
@@ -602,16 +605,77 @@ async function showGameOver() {
 
     document.getElementById('menuBtn').onclick = function() {
         gameOverDiv.style.display = 'none';
-        showMainMenu();
+        // Navigate back to main menu - adjust this based on your menu system
+        import('../views/menuView.js').then(({ menuView }) => {
+            showScreen(menuView);
+        }).catch(() => {
+            // Fallback if menuView import fails
+            location.reload();
+        });
     };
 
     gameOverDiv.style.display = 'block';
 
+    // Load initial high scores and add styling
     try {
         const scores = await fetchHighScores();
         renderHighScores('highScoresTable', scores);
+
+        // Add a small delay to ensure the table is rendered before styling
+        setTimeout(() => {
+            applyTableStyling();
+            addTrophyToTopPlayer();
+        }, 50);
     } catch (error) {
         console.error('Failed to load high scores:', error);
+    }
+}
+
+function applyTableStyling() {
+    const table = document.getElementById('highScoresTable');
+    if (!table) return;
+
+    // Style all table cells
+    const cells = table.querySelectorAll('td');
+    cells.forEach((cell, index) => {
+        cell.style.color = 'white';
+        cell.style.padding = '4px';
+        cell.style.borderBottom = '1px solid #333';
+
+        // Align first column left, second column right
+        if (index % 2 === 0) {
+            cell.style.textAlign = 'left';
+        } else {
+            cell.style.textAlign = 'right';
+        }
+    });
+
+    // Style the first row (top player) with trophy styling
+    const firstRow = table.querySelector('tbody tr:first-child');
+    if (firstRow) {
+        firstRow.style.backgroundColor = 'rgba(255, 215, 0, 0.15)';
+        firstRow.style.fontWeight = 'bold';
+
+        const firstRowCells = firstRow.querySelectorAll('td');
+        firstRowCells.forEach(cell => {
+            cell.style.color = '#ffd700';
+            cell.style.fontWeight = 'bold';
+        });
+    }
+}
+
+function addTrophyToTopPlayer() {
+    const table = document.getElementById('highScoresTable');
+    if (!table) return;
+
+    const firstRow = table.querySelector('tbody tr:first-child');
+
+    if (firstRow) {
+        const playerCell = firstRow.querySelector('td:first-child');
+        if (playerCell && !playerCell.textContent.includes('🏆')) {
+            // Add trophy emoji with a space
+            playerCell.innerHTML = '🏆 ' + playerCell.textContent;
+        }
     }
 }
 

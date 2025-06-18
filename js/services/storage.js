@@ -40,7 +40,7 @@ export function renderHighScores(tableElementId, scores) {
     tbody.innerHTML = '';
     scores.forEach(entry => {
         const row = document.createElement('tr');
-        row.innerHTML = `<td style="padding: 4px;">${entry.username}</td><td style="text-align: right; padding: 4px;">${entry.score}</td>`;
+        row.innerHTML = `<td style="text-align: left; padding: 4px;">${entry.username}</td><td style="text-align: right; padding: 4px;">${entry.score}</td>`;
         tbody.appendChild(row);
     });
 }
