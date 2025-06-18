@@ -12,11 +12,17 @@ let displayWidth, displayHeight;
 let canvasWidth, canvasHeight;
 let isMobilePortrait = false;
 
+let currentDifficulty = 'normal';
+let difficultyMultiplier = 1.0;
+
 const TARGET_FPS = 60;
 const TARGET_FRAME_TIME = 1000 / TARGET_FPS;
 
-export function gameView() {
-    console.log("Starting game view...");
+export function gameView(difficulty = 'normal') {
+    console.log(`Starting game view with difficulty: ${difficulty}`);
+
+    currentDifficulty = difficulty;
+    difficultyMultiplier = difficulty === 'charlotte' ? 0.5 : 1.0;
 
     canvas = document.getElementById('gameCanvas');
     ctx = canvas.getContext('2d');
@@ -35,10 +41,24 @@ export function gameView() {
     state.grandstandX = displayWidth;
     state.grandstandSpeed = -displayWidth * 0.3;
 
+    state.obstacleSpeed = state.obstacleSpeed * difficultyMultiplier;
+
     document.getElementById('score').style.display = 'block';
     document.getElementById('speedIndicator').style.display = 'block';
     document.getElementById('instructions').style.display = 'none';
     document.getElementById('introText').style.display = 'block';
+
+    let difficultyIndicator = document.getElementById('difficultyIndicator');
+    if (!difficultyIndicator) {
+        difficultyIndicator = document.createElement('div');
+        difficultyIndicator.id = 'difficultyIndicator';
+        difficultyIndicator.className = 'ui';
+        document.getElementById('gameContainer').appendChild(difficultyIndicator);
+    }
+
+    const difficultyText = difficulty === 'charlotte' ? 'Charlotte Mode' : 'Normal Mode';
+    difficultyIndicator.textContent = difficultyText;
+    difficultyIndicator.style.display = 'block';
 
     document.getElementById('mainMenu').style.display = 'none';
     document.getElementById('howToPlay').style.display = 'none';
@@ -57,6 +77,11 @@ export function gameView() {
             document.getElementById('speedIndicator').style.display = 'none';
             document.getElementById('instructions').style.display = 'none';
             document.getElementById('introText').style.display = 'none';
+
+            const difficultyIndicator = document.getElementById('difficultyIndicator');
+            if (difficultyIndicator) {
+                difficultyIndicator.style.display = 'none';
+            }
         }
     };
 }
@@ -98,7 +123,8 @@ function updateGameDimensions() {
         state.warningZone = displayWidth * 0.75;
         state.perfectJumpZone = displayWidth * 0.5;
 
-        state.obstacleSpeed = Math.max(600, state.obstacleSpeed);
+        const baseSpeed = 600;
+        state.obstacleSpeed = Math.max(baseSpeed * difficultyMultiplier, baseSpeed * difficultyMultiplier);
         state.obstacleSpawnRate = Math.max(2000, state.obstacleSpawnRate * 1.2);
     } else {
         state.player.width = 50;
@@ -107,6 +133,9 @@ function updateGameDimensions() {
 
         state.warningZone = displayWidth * 0.4;
         state.perfectJumpZone = displayWidth * 0.25;
+
+        const baseSpeed = 800;
+        state.obstacleSpeed = baseSpeed * difficultyMultiplier;
     }
 
     state.maxCar.width = state.player.width;
@@ -176,6 +205,200 @@ function gameLoop(currentTime) {
     document.getElementById('speedIndicator').textContent = `Speed: ${speedKmh} km/h`;
 
     requestAnimationFrame(gameLoop);
+}
+
+function updateObstacles(deltaTime) {
+    if (state.gameState !== 'playing') return;
+
+    const newDifficultyLevel = Math.floor(state.score / (isMobilePortrait ? 4 : 3));
+    if (newDifficultyLevel > state.difficultyLevel) {
+        state.difficultyLevel = newDifficultyLevel;
+
+        // Base speed calculations
+        let baseObstacleSpeed;
+        let baseSpawnRate;
+
+        if (isMobilePortrait) {
+            if (state.difficultyLevel <= 10) {
+                baseSpawnRate = Math.max(1200, 2200 - (state.difficultyLevel * 80));
+                baseObstacleSpeed = Math.min(1000, 600 + (state.difficultyLevel * 40));
+                state.minObstacleGap = Math.max(120, 140 - (state.difficultyLevel * 2));
+                state.obstacleClusterChance = Math.min(0.5, 0.2 + (state.difficultyLevel * 0.02));
+            } else {
+                baseSpawnRate = Math.max(800, 1200 - ((state.difficultyLevel - 10) * 30));
+                baseObstacleSpeed = Math.min(1400, 1000 + ((state.difficultyLevel - 10) * 40));
+                state.minObstacleGap = Math.max(100, 120 - ((state.difficultyLevel - 10) * 2));
+                state.obstacleClusterChance = Math.min(0.7, 0.5 + ((state.difficultyLevel - 10) * 0.02));
+            }
+        } else {
+            if (state.difficultyLevel <= 15) {
+                baseSpawnRate = Math.max(800, 1800 - (state.difficultyLevel * 80));
+                baseObstacleSpeed = Math.min(1400, 800 + (state.difficultyLevel * 60));
+                state.minObstacleGap = Math.max(90, Math.max(120, displayWidth * 0.15) - (state.difficultyLevel * 3));
+                state.obstacleClusterChance = Math.min(0.7, 0.3 + (state.difficultyLevel * 0.025));
+            } else {
+                baseSpawnRate = Math.max(400, 800 - ((state.difficultyLevel - 15) * 40));
+                baseObstacleSpeed = Math.min(2000, 1400 + ((state.difficultyLevel - 15) * 80));
+                state.minObstacleGap = Math.max(70, 90 - ((state.difficultyLevel - 15) * 2));
+                state.obstacleClusterChance = Math.min(0.9, 0.7 + ((state.difficultyLevel - 15) * 0.02));
+            }
+        }
+
+        state.obstacleSpeed = baseObstacleSpeed * difficultyMultiplier;
+        state.obstacleSpawnRate = baseSpawnRate;
+    }
+
+    const adjustedSpawnRate = state.obstacleSpawnRate / difficultyMultiplier;
+    const adjustedMinGap = state.minObstacleGap / difficultyMultiplier;
+
+    if (state.gameTime - state.lastObstacleTime >= adjustedSpawnRate) {
+        const canSpawn = state.obstacles.length === 0 ||
+            (displayWidth - state.obstacles[state.obstacles.length - 1].x) >= adjustedMinGap;
+
+        if (canSpawn) {
+            const shouldCluster = Math.random() < state.obstacleClusterChance;
+
+            if (shouldCluster && state.obstacles.length > 0) {
+                const clusterSize = 2 + Math.floor(Math.random() * (isMobilePortrait ? 2 : 3));
+                const clusterGap = Math.max(40, adjustedMinGap * 0.4);
+
+                for (let i = 0; i < clusterSize; i++) {
+                    const x = displayWidth + (i * clusterGap);
+                    spawnObstacle(x);
+                }
+            } else {
+                spawnObstacle(displayWidth);
+            }
+
+            state.lastObstacleTime = state.gameTime;
+        }
+    }
+
+    for (let i = state.obstacles.length - 1; i >= 0; i--) {
+        state.obstacles[i].x -= state.obstacleSpeed * (deltaTime / 1000);
+
+        if (state.obstacles[i].x + state.obstacles[i].width < 0) {
+            state.activeQuotes.push({
+                text: state.obstacles[i].quote,
+                x: Math.max(100, Math.min(state.player.x + state.player.width / 2, displayWidth - 100)),
+                y: state.player.y - 10,
+                alpha: 1,
+                floatSpeed: 20,
+                fadeSpeed: 0.5,
+                dx: Math.random() * 20 - 10
+            });
+
+            state.obstacles.splice(i, 1);
+            state.score += 1;
+        }
+    }
+
+    for (let i = state.activeQuotes.length - 1; i >= 0; i--) {
+        const quote = state.activeQuotes[i];
+        quote.x += quote.dx * (deltaTime / 1000);
+        quote.y -= quote.floatSpeed * (deltaTime / 1000);
+        quote.alpha -= quote.fadeSpeed * (deltaTime / 1000);
+
+        if (quote.alpha <= 0) {
+            state.activeQuotes.splice(i, 1);
+        }
+    }
+}
+
+function restartGameWithSameDifficulty() {
+    showScreen(() => gameView(currentDifficulty));
+}
+
+async function showGameOver() {
+    state.gameState = 'gameOver';
+    state.gameRunning = false;
+
+    document.getElementById('speedIndicator').style.display = 'none';
+    document.getElementById('instructions').style.display = 'none';
+    document.getElementById('score').style.display = 'none';
+
+    const difficultyIndicator = document.getElementById('difficultyIndicator');
+    if (difficultyIndicator) {
+        difficultyIndicator.style.display = 'none';
+    }
+
+    const gameOverDiv = document.getElementById('gameOver');
+
+    gameOverDiv.innerHTML = `
+        <h2>Terminal Damage!</h2>
+        <p>Oops! Max made McLaren look bad again!</p>
+        <p id="finalScore">Championship points: ${state.score}</p>
+
+        <div style="margin-top: 20px;">
+            <input id="playerNameInput" type="text" placeholder="Enter your name" maxlength="12">
+            <button id="submitBtn">Submit Score</button>
+        </div>
+
+        <div id="highScoresContainer" style="margin-top: 20px; text-align: center;">
+            <h3 style="color: #ff6600;">Drivers Championship</h3>
+            <table id="highScoresTable" style="width: 100%; color: white; font-size: 14px; border-collapse: collapse;">
+                <thead>
+                <tr>
+                    <th style="text-align: left; padding: 4px; border-bottom: 1px solid #555; color: white;">Driver</th>
+                    <th style="text-align: right; padding: 4px; border-bottom: 1px solid #555; color: white;">Championship points</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <button id="restartBtn">Try Again</button>
+        <button id="menuBtn">Main Menu</button>
+    `;
+
+    document.getElementById('submitBtn').onclick = async function() {
+        if (state.score <= 0) return;
+
+        const nameInput = document.getElementById('playerNameInput');
+        const playerName = nameInput.value.trim() || 'Anonymous';
+
+        try {
+            await submitHighScore(playerName, state.score);
+            nameInput.disabled = true;
+            document.getElementById('submitBtn').textContent = 'Submitted!';
+            document.getElementById('submitBtn').disabled = true;
+
+            const scores = await fetchHighScores();
+            renderHighScores('highScoresTable', scores);
+            applyTableStyling();
+            addTrophyToTopPlayer();
+        } catch (error) {
+            console.error('Failed to submit score:', error);
+            alert("Failed to submit score. Please try again later.");
+        }
+    };
+
+    document.getElementById('restartBtn').onclick = function() {
+        restartGameWithSameDifficulty();
+    };
+
+    document.getElementById('menuBtn').onclick = function() {
+        gameOverDiv.style.display = 'none';
+        import('./mainMenu.js').then(({ showMainMenu }) => {
+            showMainMenu();
+        }).catch(() => {
+            location.reload();
+        });
+    };
+
+    gameOverDiv.style.display = 'block';
+
+    try {
+        const scores = await fetchHighScores();
+        renderHighScores('highScoresTable', scores);
+
+        setTimeout(() => {
+            applyTableStyling();
+            addTrophyToTopPlayer();
+        }, 50);
+    } catch (error) {
+        console.error('Failed to load high scores:', error);
+    }
 }
 
 function drawBackground(deltaTime) {
@@ -254,7 +477,6 @@ function drawCar({image, x, y, width, height, bounce = true, label = '', labelCo
             ctx.drawImage(image, x, y, scaledWidth, height);
         }
     } else {
-        // Fallback colored rectangle
         ctx.fillStyle = labelColor === 'gold' ? '#FFD700' : (label === 'MCL' ? '#ff6600' : '#1e3a8a');
         ctx.fillRect(x, y, width, height);
 
@@ -421,94 +643,6 @@ function updateMaxCar(deltaTime) {
     }
 }
 
-function updateObstacles(deltaTime) {
-    if (state.gameState !== 'playing') return;
-
-    const newDifficultyLevel = Math.floor(state.score / (isMobilePortrait ? 4 : 3));
-    if (newDifficultyLevel > state.difficultyLevel) {
-        state.difficultyLevel = newDifficultyLevel;
-
-        if (isMobilePortrait) {
-            if (state.difficultyLevel <= 10) {
-                state.obstacleSpawnRate = Math.max(1200, 2200 - (state.difficultyLevel * 80));
-                state.obstacleSpeed = Math.min(1000, 600 + (state.difficultyLevel * 40));
-                state.minObstacleGap = Math.max(120, 140 - (state.difficultyLevel * 2));
-                state.obstacleClusterChance = Math.min(0.5, 0.2 + (state.difficultyLevel * 0.02));
-            } else {
-                state.obstacleSpawnRate = Math.max(800, 1200 - ((state.difficultyLevel - 10) * 30));
-                state.obstacleSpeed = Math.min(1400, 1000 + ((state.difficultyLevel - 10) * 40));
-                state.minObstacleGap = Math.max(100, 120 - ((state.difficultyLevel - 10) * 2));
-                state.obstacleClusterChance = Math.min(0.7, 0.5 + ((state.difficultyLevel - 10) * 0.02));
-            }
-        } else {
-            if (state.difficultyLevel <= 15) {
-                state.obstacleSpawnRate = Math.max(800, 1800 - (state.difficultyLevel * 80));
-                state.obstacleSpeed = Math.min(1400, 800 + (state.difficultyLevel * 60));
-                state.minObstacleGap = Math.max(90, Math.max(120, displayWidth * 0.15) - (state.difficultyLevel * 3));
-                state.obstacleClusterChance = Math.min(0.7, 0.3 + (state.difficultyLevel * 0.025));
-            } else {
-                state.obstacleSpawnRate = Math.max(400, 800 - ((state.difficultyLevel - 15) * 40));
-                state.obstacleSpeed = Math.min(2000, 1400 + ((state.difficultyLevel - 15) * 80));
-                state.minObstacleGap = Math.max(70, 90 - ((state.difficultyLevel - 15) * 2));
-                state.obstacleClusterChance = Math.min(0.9, 0.7 + ((state.difficultyLevel - 15) * 0.02));
-            }
-        }
-    }
-
-    if (state.gameTime - state.lastObstacleTime >= state.obstacleSpawnRate) {
-        const canSpawn = state.obstacles.length === 0 ||
-            (displayWidth - state.obstacles[state.obstacles.length - 1].x) >= state.minObstacleGap;
-
-        if (canSpawn) {
-            const shouldCluster = Math.random() < state.obstacleClusterChance;
-
-            if (shouldCluster && state.obstacles.length > 0) {
-                const clusterSize = 2 + Math.floor(Math.random() * (isMobilePortrait ? 2 : 3));
-                const clusterGap = Math.max(40, state.minObstacleGap * 0.4);
-
-                for (let i = 0; i < clusterSize; i++) {
-                    const x = displayWidth + (i * clusterGap);
-                    spawnObstacle(x);
-                }
-            } else {
-                spawnObstacle(displayWidth);
-            }
-
-            state.lastObstacleTime = state.gameTime;
-        }
-    }
-
-    for (let i = state.obstacles.length - 1; i >= 0; i--) {
-        state.obstacles[i].x -= state.obstacleSpeed * (deltaTime / 1000);
-
-        if (state.obstacles[i].x + state.obstacles[i].width < 0) {
-            state.activeQuotes.push({
-                text: state.obstacles[i].quote,
-                x: Math.max(100, Math.min(state.player.x + state.player.width / 2, displayWidth - 100)),
-                y: state.player.y - 10,
-                alpha: 1,
-                floatSpeed: 20,
-                fadeSpeed: 0.5,
-                dx: Math.random() * 20 - 10
-            });
-
-            state.obstacles.splice(i, 1);
-            state.score += 1;
-        }
-    }
-
-    for (let i = state.activeQuotes.length - 1; i >= 0; i--) {
-        const quote = state.activeQuotes[i];
-        quote.x += quote.dx * (deltaTime / 1000);
-        quote.y -= quote.floatSpeed * (deltaTime / 1000);
-        quote.alpha -= quote.fadeSpeed * (deltaTime / 1000);
-
-        if (quote.alpha <= 0) {
-            state.activeQuotes.splice(i, 1);
-        }
-    }
-}
-
 function spawnObstacle(x) {
     const obstacleHeight = isMobilePortrait ? 22 : 26;
     const obstacleY = state.groundY - obstacleHeight;
@@ -539,110 +673,16 @@ function checkCollisions() {
     }
 }
 
-async function showGameOver() {
-    state.gameState = 'gameOver';
-    state.gameRunning = false;
-
-    document.getElementById('speedIndicator').style.display = 'none';
-    document.getElementById('instructions').style.display = 'none';
-    document.getElementById('score').style.display = 'none';
-
-    const gameOverDiv = document.getElementById('gameOver');
-
-    gameOverDiv.innerHTML = `
-        <h2>Game Over!</h2>
-        <p>Oops! Max made McLaren look bad again!</p>
-        <p id="finalScore">Final Score: ${state.score}</p>
-
-        <div style="margin-top: 20px;">
-            <input id="playerNameInput" type="text" placeholder="Enter your name" maxlength="12">
-            <button id="submitBtn">Submit Score</button>
-        </div>
-
-        <div id="highScoresContainer" style="margin-top: 20px; text-align: center;">
-            <h3 style="color: #ff6600;">High Scores</h3>
-            <table id="highScoresTable" style="width: 100%; color: white; font-size: 14px; border-collapse: collapse;">
-                <thead>
-                <tr>
-                    <th style="text-align: left; padding: 4px; border-bottom: 1px solid #555; color: white;">Player</th>
-                    <th style="text-align: right; padding: 4px; border-bottom: 1px solid #555; color: white;">Score</th>
-                </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-
-        <button id="restartBtn">Try Again</button>
-        <button id="menuBtn">Main Menu</button>
-    `;
-
-    document.getElementById('submitBtn').onclick = async function() {
-        if (state.score <= 0) return;
-
-        const nameInput = document.getElementById('playerNameInput');
-        const playerName = nameInput.value.trim() || 'Anonymous';
-
-        try {
-            await submitHighScore(playerName, state.score);
-            nameInput.disabled = true;
-            document.getElementById('submitBtn').textContent = 'Submitted!';
-            document.getElementById('submitBtn').disabled = true;
-
-            // Reload high scores and add styling
-            const scores = await fetchHighScores();
-            renderHighScores('highScoresTable', scores);
-            applyTableStyling();
-            addTrophyToTopPlayer();
-        } catch (error) {
-            console.error('Failed to submit score:', error);
-            alert("Failed to submit score. Please try again later.");
-        }
-    };
-
-    document.getElementById('restartBtn').onclick = function() {
-        showScreen(gameView);
-    };
-
-    document.getElementById('menuBtn').onclick = function() {
-        gameOverDiv.style.display = 'none';
-        // Navigate back to main menu - adjust this based on your menu system
-        import('../views/menuView.js').then(({ menuView }) => {
-            showScreen(menuView);
-        }).catch(() => {
-            // Fallback if menuView import fails
-            location.reload();
-        });
-    };
-
-    gameOverDiv.style.display = 'block';
-
-    // Load initial high scores and add styling
-    try {
-        const scores = await fetchHighScores();
-        renderHighScores('highScoresTable', scores);
-
-        // Add a small delay to ensure the table is rendered before styling
-        setTimeout(() => {
-            applyTableStyling();
-            addTrophyToTopPlayer();
-        }, 50);
-    } catch (error) {
-        console.error('Failed to load high scores:', error);
-    }
-}
-
 function applyTableStyling() {
     const table = document.getElementById('highScoresTable');
     if (!table) return;
 
-    // Style all table cells
     const cells = table.querySelectorAll('td');
     cells.forEach((cell, index) => {
         cell.style.color = 'white';
         cell.style.padding = '4px';
         cell.style.borderBottom = '1px solid #333';
 
-        // Align first column left, second column right
         if (index % 2 === 0) {
             cell.style.textAlign = 'left';
         } else {
@@ -650,7 +690,6 @@ function applyTableStyling() {
         }
     });
 
-    // Style the first row (top player) with trophy styling
     const firstRow = table.querySelector('tbody tr:first-child');
     if (firstRow) {
         firstRow.style.backgroundColor = 'rgba(255, 215, 0, 0.15)';
@@ -673,33 +712,10 @@ function addTrophyToTopPlayer() {
     if (firstRow) {
         const playerCell = firstRow.querySelector('td:first-child');
         if (playerCell && !playerCell.textContent.includes('🏆')) {
-            // Add trophy emoji with a space
             playerCell.innerHTML = '🏆 ' + playerCell.textContent;
         }
     }
 }
-
-window.submitHighScore = async function() {
-    if (state.score <= 0) return;
-
-    const nameInput = document.getElementById('playerNameInput');
-    const playerName = nameInput.value.trim() || 'Anonymous';
-
-    try {
-        await submitHighScore(playerName, state.score);
-        nameInput.disabled = true;
-
-        const scores = await fetchHighScores();
-        renderHighScores('highScoresTable', scores);
-    } catch (error) {
-        console.error('Failed to submit score:', error);
-        alert("Failed to submit score. Please try again later.");
-    }
-};
-
-window.restartGame = function() {
-    showScreen(gameView);
-};
 
 window.addEventListener('resize', () => {
     if (state.gameRunning) {

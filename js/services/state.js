@@ -72,7 +72,7 @@ export let state = {
         "This one's for Team Papaya!",
         "Tell Oscar I said hi.",
         "I need party mode!.",
-        "It's friday nightttt! Saturday sunday what?."
+        "It's friday thennnn! Saturday sunday what?."
     ]
 };
 

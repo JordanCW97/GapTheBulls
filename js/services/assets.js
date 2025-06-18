@@ -15,7 +15,7 @@ export async function loadAssets() {
         images[key] = await loadImage(src);
     }
 
-    const theme = new Audio('./resources/Audio/theme.mp3');
+    const theme = new Audio('./resources/audio/Smooth Operator.mp3');
     theme.loop = true;
     theme.volume = 0.3;
     sounds.theme = theme;

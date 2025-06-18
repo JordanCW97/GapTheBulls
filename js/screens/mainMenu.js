@@ -1,6 +1,6 @@
+// screens/mainMenu.js
 import { showScreen } from '../screenManager.js';
-import { gameView } from './gameView.js';
-import { images } from '../services/assets.js';
+import { showDifficultySelect } from './difficultySelect.js';
 
 export function showMainMenu() {
     console.log("Main menu is loading...");
@@ -28,12 +28,12 @@ export function showMainMenu() {
                 <img src="./resources/art/title.png" alt="Gap The Bulls Title" class="menu-title-image">
                 <div class="menu-buttons">
                     <button class="menu-button" id="startBtn">Play</button>
+                    <button class="menu-button" id="settingsBtn">Settings</button>
                     <button class="menu-button" id="howToPlayBtn">How to Play</button>
                     <button class="menu-button" id="creditsBtn">Credits</button>
                 </div>
             </div>
             
-            <!-- Driver image on right -->
             <div class="driver-right">
                 <img src="./resources/sprites/max.png" alt="Max" class="driver-image">
             </div>
@@ -42,7 +42,7 @@ export function showMainMenu() {
 
     mainMenu.style.display = 'flex';
 
-    document.getElementById('startBtn').onclick = () => showScreen(gameView);
+    document.getElementById('startBtn').onclick = () => showScreen(showDifficultySelect);
     document.getElementById('howToPlayBtn').onclick = showHowToPlay;
     document.getElementById('creditsBtn').onclick = showCredits;
 }
@@ -54,15 +54,17 @@ function showHowToPlay() {
         <h1 class="menu-title">How to Play</h1>
         <div class="menu-content">
             <h3>Objective:</h3>
-            <p>Help McLaren gap the Red Bull second drivers, but you'll never quite catch Max Verstappen!</p>
+            <p>Help McLaren gap the Red Bull second drivers, <br> but you'll never quite catch Max Verstappen!</p>
+            
             <h3>Controls:</h3>
             <p>• Hold Click/Tap for higher jumps</p>
             <p>• Quick tap for small hops</p>
             <p>• Watch the charge bar above your car!</p>
-            <h3>Mobile Tips:</h3>
-            <p>• Look for red warning indicators showing incoming obstacles</p>
-            <p>• Yellow zones indicate perfect jump timing</p>
-            <p>• Speed indicator helps you anticipate difficulty</p>
+            
+            <h3>Difficulty Modes:</h3>
+            <p>• <strong>Normal Mode:</strong> Full speed racing challenge</p>
+            <p>• <strong>Charlotte Mode:</strong> Relaxed pace, half the obstacle speed</p>
+            
             <h3>Gameplay:</h3>
             <p>• Jump over Red Bull cars to earn championship points</p>
             <p>• The game gets faster and more challenging as you progress</p>
@@ -86,6 +88,10 @@ function showCredits() {
             <p>Charlotte's poor choice in F1 teams.</p>
             <h3>Special Thanks:</h3>
             <p>Charlotte for being pretty dang cool! ;)</p>
+            <p>Kyle for being the API guy!</p>
+            <h3>Music:</h3>
+            <p>Carlos Sainz</p>
+            <p>Max Verstappen</p>
             <h3>Remember:</h3>
             <p>"It's lights out and away we go!" 🏁</p>
         </div>

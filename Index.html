@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
     <title>Gap The Bulls!</title>
     <link rel="stylesheet" href="./styling/css/styles.css"/>
 </head>
@@ -10,21 +10,21 @@
 <div id="gameContainer">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Global UI elements (populated dynamically by JS) -->
     <div id="audioToggle" title="Toggle Audio">🔊</div>
+    <div id="profileIcon" title="Google Profile">👤</div>
     <div id="score" class="ui">Championship points: 0</div>
     <div id="speedIndicator" class="ui">Speed: 0 km/h</div>
+    <div id="difficultyIndicator" class="ui" style="display: none;">Normal Mode</div>
     <div id="instructions" class="ui">Hold to Jump Higher</div>
     <div id="introText" class="ui">Max is pulling away!</div>
 
-    <!-- Screens will be dynamically managed by JavaScript -->
     <div id="mainMenu"></div>
     <div id="howToPlay"></div>
     <div id="credits"></div>
     <div id="gameOver"></div>
 
     <audio id="backgroundMusic" loop>
-        <source src="./resources/Audio/theme.mp3" type="audio/mpeg" />
+        <source src="./resources/Audio/Smooth Operator.mp3" type="audio/mpeg"/>
         Your browser does not support the audio element.
     </audio>
 </div>
