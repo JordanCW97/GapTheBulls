@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gap-the-bulls-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Comma-separated list of sites allowed to call the API, or "*" for any.
+    "ALLOWED_ORIGINS": "*"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gap-the-bulls",
+      "database_id": "7e488430-9e1b-4480-846b-3b107206df22",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
