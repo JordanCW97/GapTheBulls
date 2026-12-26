@@ -409,6 +409,8 @@
         }
 
         .dmg-ic { flex: none; width: 20px; height: 20px; color: var(--muted); }
+        .dmg-row:not(.stormy) .paw, .dmg-row.stormy .dmg-ic:not(.paw) { display: none; }
+        .dmg-row.stormy .dmg-pips { gap: 2px; }
 
         .dmg-pips { flex: 1; display: flex; gap: 3px; }
 
@@ -909,6 +911,37 @@
             animation: badge-pop 2.4s ease-in-out infinite;
         }
 
+        button.version-badge {
+            border: 0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-more {
+            font: 700 9px/1 var(--font-display);
+            letter-spacing: 0.08em;
+            opacity: 0.75;
+        }
+
+        button.version-badge:hover .badge-more,
+        button.version-badge:focus-visible .badge-more { opacity: 1; text-decoration: underline; }
+
+        /* What's new */
+        .news-tag {
+            display: inline-block;
+            margin: 0 0 8px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: rgba(255, 128, 0, 0.14);
+            color: var(--papaya-hi);
+            font: 700 11px/1 var(--font-display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
         @keyframes badge-pop {
             0%, 100% { transform: rotate(-3deg) scale(1); }
             50% { transform: rotate(-3deg) scale(1.07); }
@@ -1316,6 +1349,23 @@
 
         .car-card.locked img { filter: brightness(0) opacity(0.35); }
 
+        .car-card[data-livery="stormy"] {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 34% 1fr;
+            gap: 5px 16px;
+            padding: 12px 16px;
+            background: linear-gradient(110deg, #263d59, #171d2b);
+            text-align: left;
+        }
+        .car-card[data-livery="stormy"] img {
+            grid-row: 1 / 4;
+            width: 100%;
+            aspect-ratio: 2;
+        }
+        .car-card[data-livery="stormy"] .car-name { text-align: left; }
+        .car-card[data-livery="stormy"] .car-status { color: #c5dbf2; }
+
         .car-name {
             font: 700 13px/1.1 var(--font-display);
             text-transform: uppercase;
@@ -1428,6 +1478,7 @@
         }
 
         .over-grid > * { min-width: 0; }
+        #overStormy { float: right; height: 84px; margin-left: 8px; image-rendering: pixelated; }
 
         @media (min-width: 700px) {
             .over-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
@@ -2033,6 +2084,11 @@
                 </div>
                 <div class="dmg-row" id="dmgRow">
                     <svg class="dmg-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 14.5 5 11h5l2-3h4l1.5 3H21a1 1 0 0 1 1 1v2.5h-2.2a2.5 2.5 0 0 0-4.6 0H8.8a2.5 2.5 0 0 0-4.6 0H2z"/><circle cx="6.5" cy="15.5" r="2"/><circle cx="17.5" cy="15.5" r="2"/></svg>
+                    <svg class="dmg-ic paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <ellipse cx="4" cy="10" rx="2.2" ry="3"/><ellipse cx="9" cy="6" rx="2.3" ry="3.2"/>
+                        <ellipse cx="15" cy="6" rx="2.3" ry="3.2"/><ellipse cx="20" cy="10" rx="2.2" ry="3"/>
+                        <path d="M12 10c-3 0-8 6-7 9s5 1 7 1 6 2 7-1-4-9-7-9Z"/>
+                    </svg>
                     <span class="dmg-pips" id="dmgPips"><i></i><i></i><i></i></span>
                     <span class="dmg-txt" id="dmgTxt">OK</span>
                 </div>
@@ -2094,7 +2150,9 @@
         <div class="menu-stack">
             <div class="title-block">
                 <img class="title-art" src="./Resources/Art/Title.png" alt="Gap The Bulls">
-                <span class="version-badge">Version 2.0!</span>
+                <button class="version-badge" type="button" data-action="news" aria-label="Update 2.1: see what's new">
+                    Update 2.1!<span class="badge-more">What's new ›</span>
+                </button>
             </div>
             <div class="menu-actions">
                 <button class="champ" id="menuChamp" hidden type="button" data-action="board" aria-label="World champion: open the leaderboard">
@@ -2136,7 +2194,7 @@
                 </button>
                 <button class="mode-card charlotte" data-action="pick-mode" data-mode="charlotte">
                     <span class="mode-name">Charlotte</span>
-                    <span class="mode-desc">Gentler pace at half speed. Great for Lando fans!</span>
+                    <span class="mode-desc">Half speed, higher jumps and a tougher car (5 hits). Great for Lando fans!</span>
                     <span class="mode-meta">
                         <span>Start <b>144 km/h</b></span>
                         <span>Best <b data-best="charlotte">0</b></span>
@@ -2177,8 +2235,8 @@
 
     <section class="screen" id="screen-car">
         <div class="panel">
-            <h2 class="panel-title">Choose your car</h2>
-            <p class="panel-sub">Overtakes unlock new liveries. Career overtakes: <b id="carOvertakes">0</b></p>
+            <h2 class="panel-title">Choose your racer</h2>
+            <p class="panel-sub">Career overtakes: <b id="carOvertakes">0</b></p>
             <div class="cars" id="carGrid"></div>
             <div class="panel-actions">
                 <button class="btn btn-ghost" data-action="car-back">Back</button>
@@ -2319,6 +2377,41 @@
         </div>
     </section>
 
+    <!-- What's new -->
+    <section class="screen" id="screen-news">
+        <div class="panel">
+            <h2 class="panel-title">What's new</h2>
+            <span class="news-tag">Update 2.1</span>
+            <div class="info">
+                <div class="info-item">
+                    <span class="info-ic">♥</span>
+                    <div>
+                        <h3>Charlotte mode, by request</h3>
+                        <p>Charlotte asked, Charlotte got (no surprise there). Jumps go about a third higher and the car survives <strong>5 hits</strong> before retiring.</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-ic">▲</span>
+                    <div>
+                        <h3>Normal mode made easier</h3>
+                        <p>The speed builds up more slowly, jumps are a little higher and only real contact counts: brushing a car no longer costs you.</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-ic">☂</span>
+                    <div>
+                        <h3>No traffic jams in the rain</h3>
+                        <p>Red Bulls come one at a time while the track is wet. We call this <strong>Charlotte flags</strong>: cars aren't allowed to get racy in the rain, because Charlotte might find that too hard.</p><p>Max had no comment on this change.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-actions">
+                <button class="btn btn-primary" data-action="modes">Race</button>
+                <button class="btn btn-ghost" data-action="menu" data-autofocus>Back</button>
+            </div>
+        </div>
+    </section>
+
     <!-- Paused -->
     <section class="screen" id="screen-paused">
         <div class="panel">
@@ -2339,8 +2432,9 @@
         <div class="panel panel-wide">
             <div class="over-grid">
                 <div>
-                    <h2 class="panel-title">Crashed out!</h2>
-                    <p class="panel-sub" style="margin-bottom: 8px;">Oops! Max made McLaren look bad again.</p>
+                    <img id="overStormy" src="./Resources/Sprites/Stormy_Sit.png" alt="" hidden>
+                    <h2 class="panel-title" id="overTitle">Crashed out!</h2>
+                    <p class="panel-sub" id="overMessage" style="margin-bottom: 8px;">Oops! Max made McLaren look bad again.</p>
                     <div class="result">
                         <span class="result-score" id="overScore">0</span>
                         <span class="result-unit">Championship<br>points</span>
@@ -2377,7 +2471,8 @@
     </section>
 
     <audio id="music" loop preload="auto">
-        <source src="./Resources/Audio/theme.mp3" type="audio/mpeg">
+        <!-- Previous theme kept for later use: ./Resources/Audio/theme.mp3 -->
+        <source src="./Resources/Audio/Fridaythennnn.mp3" type="audio/mpeg">
     </audio>
 </div>
 
@@ -2496,9 +2591,11 @@
     const REF_WIDTH = 430;
 
     const MODES = {
-        // mult scales speed and spacing; ramp is points per difficulty level; cluster scales bunched traffic.
-        normal: {label: 'Normal', mult: 1.0, ramp: 5, cluster: 1},
-        charlotte: {label: 'Charlotte', mult: 0.5, ramp: 8, cluster: 0.5}
+        // mult scales speed and spacing; ramp is points per difficulty level; cluster scales bunched traffic;
+        // jump scales take-off speed (height goes with its square: x1.06 is ~12% higher, x1.15 ~32%);
+        // hits is contacts allowed (the last one retires you).
+        normal: {label: 'Normal', mult: 1.0, ramp: 6, cluster: 1, jump: 1.06, hits: 3},
+        charlotte: {label: 'Charlotte', mult: 0.5, ramp: 8, cluster: 0.5, jump: 1.15, hits: 5}
     };
 
     const store = {
@@ -2535,18 +2632,22 @@
         pitBoxes: loadImage('./Resources/Sprites/pit_boxes.png'),
         pitLane: loadImage('./Resources/Sprites/pit_lane.png'),
         safetyCar: loadImage('./Resources/Sprites/Mercedes_AMG_Safety_Car.png'),
+        stormyRun: loadImage('./Resources/Sprites/Stormy_Run.png'),
+        stormySit: loadImage('./Resources/Sprites/Stormy_Sit.png'),
         ferrariCrashed: loadImage('./Resources/Sprites/Ferrari_Crashed.png'),
         hamilton: loadImage('./Resources/Sprites/Ferrari_44.png')
     };
 
-    // Liveries unlock by career overtakes (cars passed across every run), saved on this device.
+    // Stormy shares the garage and career unlocks, but has poses instead of damage stages.
+    const STORMY = {id: 'stormy', name: 'Stormy Edition', file: 'Stormy.png', need: 1000};
     const LIVERIES = [
         {id: 'default', name: 'Papaya', file: 'MCL.png', need: 0},
         {id: 'future', name: 'Future Mode', file: 'MCL_Future_Mode.png', need: 50},
         {id: 'gulf', name: 'Gulf', file: 'MCL_Gulf.png', need: 100},
         {id: 'senna', name: 'Senna', file: 'MCL_Senna.png', need: 200},
         {id: 'triple', name: 'Triple Crown', file: 'MCL_Triple_Crown.png', need: 300},
-        {id: 'chrome', name: 'Chrome', file: 'MCL_Chrome.png', need: 500}
+        {id: 'chrome', name: 'Chrome', file: 'MCL_Chrome.png', need: 500},
+        STORMY
     ];
     const liverySprites = {};
     for (const l of LIVERIES) {
@@ -2639,7 +2740,7 @@
         lastPenalty: -Infinity,
         drsBufferUntil: 0,
         pit: null,              // pit stop event, see startPitStop
-        damage: 0,              // contacts taken; MAX_HITS ends the race
+        damage: 0,              // contacts taken; maxHits() ends the race
         invulnUntil: 0,         // brief grace after a hit
         dmgSmoke: 0,
         divebomb: null,         // {phase, t, x, vx, rematch}
@@ -2756,8 +2857,12 @@
         return (0.72 + 0.28 * race.tyreLife / 100) * (race.rain ? 0.88 : 1);
     }
 
+    function modeJump() {
+        return MODES[currentMode].jump || 1;
+    }
+
     function maxJumpPower() {
-        return player.maxJumpPower * gripFactor();
+        return player.maxJumpPower * gripFactor() * modeJump();
     }
 
     function chargeDuration() {
@@ -2923,11 +3028,17 @@
         }
         $('#chipSc').classList.toggle('on', !!race.sc);
         if (race.damage !== ui.lastDamage) {
-            const dmg = Math.min(race.damage, MAX_HITS);
-            document.querySelectorAll('#dmgPips i').forEach((pip, i) => pip.classList.toggle('lost', i >= MAX_HITS - dmg));
-            $('#dmgTxt').textContent = ['OK', 'HIT', 'CRIT', 'OUT'][dmg];
-            $('#dmgRow').classList.toggle('hurt', dmg === 1);
-            $('#dmgRow').classList.toggle('critical', dmg >= 2);
+            const hits = maxHits();
+            const pips = $('#dmgPips');
+            if (pips.children.length !== hits) pips.replaceChildren(...Array.from({length: hits}, () => document.createElement('i')));
+            const dmg = Math.min(race.damage, hits);
+            [...pips.children].forEach((pip, i) => pip.classList.toggle('lost', i >= hits - dmg));
+            const critical = dmg > 0 && dmg >= hits - 1;
+            $('#dmgRow').classList.toggle('stormy', isStormy());
+            $('#dmgTxt').textContent = isStormy() ? `${hits - dmg}/${hits}`
+                : dmg === 0 ? 'OK' : dmg >= hits ? 'OUT' : critical ? 'CRIT' : 'HIT';
+            $('#dmgRow').classList.toggle('hurt', dmg > 0 && !critical);
+            $('#dmgRow').classList.toggle('critical', critical);
             ui.lastDamage = race.damage;
         }
         updateChampionHud();
@@ -2941,27 +3052,45 @@
     let careerOvertakes = Math.max(0, Number(store.get('overtakes', 0)) || 0);
     let selectedLivery = store.get('livery', 'default');
 
-    const isUnlocked = (l) => careerOvertakes >= l.need;
+    // Optional settings for this checkout only. Never load them on a hosted game.
+    let unlockAllForTesting = false;
+    const localGame = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    if (localGame && !new URLSearchParams(location.search).has('progression')) {
+        const settings = document.createElement('script');
+        settings.src = './testing.local.js';
+        settings.onload = () => {
+            if ($('#screen-car').classList.contains('active')) openCarSelect();
+        };
+        document.head.appendChild(settings);
+    }
+
+    const isUnlocked = (l) => unlockAllForTesting || careerOvertakes >= l.need;
 
     function currentLivery() {
         const l = LIVERIES.find((x) => x.id === selectedLivery);
         return l && isUnlocked(l) ? l : LIVERIES[0];
     }
 
+    function isStormy() {
+        return currentLivery() === STORMY;
+    }
+
     // Load the selected car's damage stages during the intro, including the final wreck.
     function preloadDamageSprites() {
         const livery = currentLivery();
+        if (livery === STORMY) return;
         const frames = liverySprites[livery.id];
         const name = livery.file.replace(/\.png$/, '');
-        for (let hit = 1; hit <= MAX_HITS; hit++) {
+        for (let hit = 1; hit <= DAMAGE_STAGES; hit++) {
             frames[hit] ??= loadImage(`./Resources/Sprites/Damage/${name}_${hit}.png`);
         }
     }
 
     function playerSprite() {
         const frames = liverySprites[currentLivery().id];
+        if (isStormy()) return frames[0];
         // If an image is still loading, keep the closest available stage of this livery.
-        for (let hit = Math.min(race.damage, frames.length - 1); hit >= 0; hit--) {
+        for (let hit = Math.min(damageStage(race.damage), frames.length - 1); hit >= 0; hit--) {
             if (isReady(frames[hit])) return frames[hit];
         }
         return sprites.mcl;
@@ -2971,8 +3100,11 @@
         const before = careerOvertakes;
         careerOvertakes += 1;
         store.set('overtakes', careerOvertakes);
+        if (unlockAllForTesting) return;
         const unlocked = LIVERIES.find((l) => l.need > before && l.need <= careerOvertakes);
-        if (unlocked) {
+        if (unlocked === STORMY) {
+            showFlag('Stormy unlocked!', 'Four paws. No brakes. Find Stormy in the garage!', 'unlock');
+        } else if (unlocked) {
             showFlag('Livery unlocked!', unlocked.name + ' is in the garage', 'unlock');
         }
     }
@@ -2993,9 +3125,11 @@
             img.src = './Resources/Sprites/' + l.file;
             img.alt = '';
             card.append(img, el('span', 'car-name', l.name));
+            const label = l === STORMY ? 'Play as Stormy' : l.name + ' livery';
             if (open) {
-                card.append(el('span', 'car-status', l === current ? 'Selected' : 'Unlocked'));
-                card.setAttribute('aria-label', l.name + ' livery');
+                const status = l === STORMY ? 'Four paws. No brakes.' : 'Unlocked';
+                card.append(el('span', 'car-status', l === current ? 'Selected' : status));
+                card.setAttribute('aria-label', label);
             } else {
                 card.append(el('span', 'car-status', '🔒 ' + careerOvertakes + ' / ' + l.need + ' overtakes'));
                 const bar = el('span', 'car-progress');
@@ -3003,7 +3137,7 @@
                 fill.style.width = Math.min(100, (careerOvertakes / l.need) * 100) + '%';
                 bar.append(fill);
                 card.append(bar);
-                card.setAttribute('aria-label', l.name + ' livery, locked: ' + l.need + ' overtakes needed');
+                card.setAttribute('aria-label', label + ', locked: ' + l.need + ' overtakes needed');
             }
             grid.append(card);
         }
@@ -3196,14 +3330,17 @@
         pressing = false;
         stopCharging();
         hideRadio();
-        shakeTime = 380;
-        flashAlpha = 0.55;
+        shakeTime = isStormy() ? 0 : 380;
+        flashAlpha = isStormy() ? 0 : 0.55;
         setTimeout(showGameOver, 650);
     }
 
     function showGameOver() {
         if (state !== 'crashed') return;
         setState('over');
+        $('#overStormy').hidden = !isStormy();
+        $('#overTitle').textContent = isStormy() ? 'Zoomies over!' : 'Crashed out!';
+        $('#overMessage').textContent = isStormy() ? 'Stormy has stopped for belly rubs.' : 'Oops! Max made McLaren look bad again.';
 
         const bestKey = 'best.' + currentMode;
         const previousBest = store.get(bestKey, 0);
@@ -3253,7 +3390,8 @@
     function executeJump() {
         if (race.drs) return;
         if (player.isCharging && player.grounded) {
-            const power = player.minJumpPower + (maxJumpPower() - player.minJumpPower) * chargeRatio();
+            const minPower = player.minJumpPower * modeJump();
+            const power = minPower + (maxJumpPower() - minPower) * chargeRatio();
             player.velocityY = power;
             if (state === 'playing') checkScPenalty();
             player.grounded = false;
@@ -3870,7 +4008,8 @@
     }
 
     function pitNose() {
-        return player.x + player.width / 2 + player.spriteW / 2;
+        const reach = isStormy() ? player.width / 2 : player.spriteW / 2;
+        return player.x + player.width / 2 + reach;
     }
 
     function pitTakesInput() {
@@ -3956,7 +4095,8 @@
                 const fixed = race.damage > 0;
                 race.damage = 0;
                 floaters.push({text: secs + 's STOP', x: player.x + player.width / 2, y: player.y - 14, life: 1.4, color: '#ff9a2e'});
-                radio([`${secs} second stop! Fresh mediums${fixed ? ' and a new wing' : ''}. Go go go!`, `Great stop, ${secs} seconds. Release!`], 'ENGINEER');
+                if (isStormy()) radio('Water bowl empty. Zoomies restored!', 'PIT CREW');
+                else radio([`${secs} second stop! Fresh mediums${fixed ? ' and a new wing' : ''}. Go go go!`, `Great stop, ${secs} seconds. Release!`], 'ENGINEER');
                 pit.phase = 'release';
                 pit.speed = PIT_LIMIT;
                 if (pressing) startCharging(); // a finger held through the stop charges straight away
@@ -4382,7 +4522,7 @@
 
                 // Keep cars from overlapping, and keep every cluster clearable with a full-charge jump.
                 const clusterGap = Math.max(player.spriteW + 8, gap * 0.4);
-                const v = -maxJumpPower();
+                const v = -maxJumpPower() / modeJump();
                 const airtime = 2 * Math.sqrt(Math.max(0, v * v - 2 * player.gravity * player.height)) / player.gravity;
                 const reach = obstacleSpeed * airtime * 0.85 - player.width * 2;
                 count = Math.max(1, Math.min(count, Math.floor(reach / clusterGap) + 1));
@@ -4433,7 +4573,8 @@
                     showRadio(q[Math.floor(Math.random() * q.length)]);
                 } else if (gameTime - lastRadioTime > 1800) {
                     lastRadioTime = gameTime;
-                    showRadio(o.quote);
+                    if (isStormy()) radio(['Woof woof!', 'Did someone say walkies?', 'I thought we were chasing a ball!'], 'STORMY');
+                    else showRadio(o.quote);
                 }
                 if (maybeDivebomb(o)) {
                     obstacles.splice(i, 1);
@@ -4449,10 +4590,23 @@
     }
 
     // ---------- Damage ----------
-    // Contact costs a damage level instead of ending the race; the MAX_HITS-th contact is the crash.
+    // Contact costs a damage level instead of ending the race; the maxHits()-th contact is the crash
+    // (3 in Normal, 5 in Charlotte).
     // After a hit the car blinks for a moment and any car it touches is waved through (no point).
 
-    const MAX_HITS = 3;
+    const DAMAGE_STAGES = 3; // damaged sprite stages per livery; the last one is the wreck
+
+    function maxHits() {
+        return MODES[currentMode].hits || 3;
+    }
+
+    // Sprite stage for a damage level: spread the stages across however many hits the mode allows.
+    function damageStage(dmg) {
+        const hits = maxHits();
+        if (dmg <= 0) return 0;
+        if (dmg >= hits) return DAMAGE_STAGES;
+        return Math.min(DAMAGE_STAGES - 1, Math.ceil(dmg * (DAMAGE_STAGES - 1) / (hits - 1)));
+    }
     const INVULN_MS = 1500;
     const REPAIR_H = 82;
 
@@ -4464,11 +4618,17 @@
     function takeHit() {
         if (gameTime < race.invulnUntil) return false;
         race.damage += 1;
-        if (race.damage >= MAX_HITS) {
+        if (race.damage >= maxHits()) {
             crash();
             return true;
         }
         race.invulnUntil = gameTime + INVULN_MS;
+        if (isStormy()) {
+            const left = maxHits() - race.damage;
+            floaters.push({text: 'WOOF!', x: player.x + player.width / 2, y: player.y - 26, life: 1.2, color: '#ffd23f'});
+            radio(left === 1 ? 'Last chance, Stormy! Eyes on the track!' : 'Squirrel spotted! Focus, Stormy!', 'PIT CREW');
+            return false;
+        }
         shakeTime = 260;
         flashAlpha = 0.3;
         if (navigator.vibrate) navigator.vibrate(90);
@@ -4480,8 +4640,9 @@
                 size: 2 + Math.random() * 3, life: 0.7 + Math.random() * 0.3, spark: true
             });
         }
-        floaters.push({text: race.damage === MAX_HITS - 1 ? 'CRITICAL!' : 'DAMAGE!', x: player.x + player.width / 2, y: player.y - 14, life: 1.2, color: '#ff5a4f'});
-        radio(DAMAGE_RADIO[Math.min(race.damage, DAMAGE_RADIO.length) - 1], 'ENGINEER');
+        const critical = race.damage === maxHits() - 1;
+        floaters.push({text: critical ? 'CRITICAL!' : 'DAMAGE!', x: player.x + player.width / 2, y: player.y - 14, life: 1.2, color: '#ff5a4f'});
+        radio(DAMAGE_RADIO[critical ? 1 : 0], 'ENGINEER');
         const row = $('#dmgRow');
         row.classList.remove('hit');
         void row.offsetWidth;
@@ -4491,12 +4652,20 @@
 
     function repairCar() {
         race.damage = 0;
+        if (isStormy()) {
+            floaters.push({text: 'TREAT!', x: player.x + player.width / 2, y: player.y - 26, life: 1.2, color: '#39d353'});
+            radio('Snack break! All chances restored.', 'PIT CREW');
+            return;
+        }
         floaters.push({text: 'REPAIRED!', x: player.x + player.width / 2, y: player.y - 14, life: 1.2, color: '#39d353'});
         radio(["Car's fixed! New front wing, go go go!", "Repairs done. Good as new!", "That's the car patched up. Push!"], 'ENGINEER');
     }
 
+    // Slightly forgiving: pixels brushing at the very edge of the cars doesn't count as contact.
     function overlapsPlayer(x, y, w, h) {
-        return player.x < x + w && player.x + player.width > x && player.y < y + h && player.y + player.height > y;
+        const mx = player.width * 0.08, my = player.height * 0.12;
+        return player.x + mx < x + w && player.x + player.width - mx > x &&
+            player.y + my < y + h && player.y + player.height > y;
     }
 
     function checkCollisions() {
@@ -4523,7 +4692,7 @@
 
     // Smoke from a badly damaged car.
     function updateDamageFx(dt) {
-        if (race.damage < MAX_HITS - 1) return;
+        if (race.damage < maxHits() - 1 || isStormy()) return;
         race.dmgSmoke -= dt;
         if (race.dmgSmoke > 0) return;
         race.dmgSmoke = 70;
@@ -4853,13 +5022,38 @@
         ctx.closePath();
     }
 
+    // The dog's paws share the cars' road baseline. Only the art changes size,
+    // keeping race physics and the shared player hitbox consistent.
+    function drawStormy(offset = 0) {
+        const resting = state === 'crashed' || state === 'over' || race.pit?.phase === 'stopped';
+        const running = player.grounded && !resting;
+        const img = resting ? sprites.stormySit : running ? sprites.stormyRun : playerSprite();
+        if (!isReady(img)) return;
+        const frames = running ? 4 : 1;
+        const frame = running ? Math.floor(gameTime / 75) % frames : 0;
+        const fw = img.naturalWidth / frames;
+        const w = resting ? player.width * 0.6 : player.width * 1.32;
+        const h = w * img.naturalHeight / fw;
+        const x = player.x + player.width / 2 - offset;
+        const bottom = resting ? groundY : player.y + player.height;
+        if (!offset) {
+            drawShadow(x, groundY - bottom, w);
+            // Keep the white paws distinct from clouds and trackside signs.
+            const outline = getSilhouette(img);
+            for (const [dx, dy] of OUTLINE_OFFSETS) {
+                ctx.drawImage(outline, frame * fw, 0, fw, img.naturalHeight, x - w / 2 + dx * 0.6, bottom - h + dy * 0.6, w, h);
+            }
+        }
+        ctx.drawImage(img, frame * fw, 0, fw, img.naturalHeight, x - w / 2, bottom - h, w, h);
+    }
+
     function drawChargeBar() {
         if (!player.isCharging) return;
         const ratio = chargeRatio();
         const w = player.width * 1.3;
         const h = 6;
         const x = player.x + player.width / 2 - w / 2;
-        const y = player.y - h - 8;
+        const y = player.y - h - (isStormy() ? 26 : 8);
 
         ctx.fillStyle = 'rgba(10, 12, 17, 0.75)';
         roundRect(x - 2, y - 2, w + 4, h + 4, 4);
@@ -5173,14 +5367,15 @@
 
     function drawDrsEffects() {
         if (!race.drs) return;
-        // Ghost trail behind the car
-        if (isReady(sprites.mcl)) {
+        // Repeat the current pose in the DRS trail.
+        const img = playerSprite();
+        if (isReady(img)) {
             const sw = player.height * CAR_ASPECT;
             const cx = player.x + player.width / 2;
-            const img = playerSprite();
             for (let i = 1; i <= 2; i++) {
                 ctx.globalAlpha = 0.22 / i;
-                ctx.drawImage(img, cx - sw / 2 - i * 16, player.y, sw, player.height);
+                if (isStormy()) drawStormy(i * 16);
+                else ctx.drawImage(img, cx - sw / 2 - i * 16, player.y, sw, player.height);
             }
             ctx.globalAlpha = 1;
         }
@@ -5336,7 +5531,8 @@
             drawCar(sprites.hamilton, hamilton.x, hamilton.y, player.width, player.height, moving, '#d40000');
         }
         if (state === 'playing' && gameTime < race.invulnUntil && Math.floor(gameTime / 90) % 2 === 0) ctx.globalAlpha = 0.35;
-        drawCar(playerSprite(), player.x, player.y, player.width, player.height, moving && player.grounded, '#ff8000');
+        if (isStormy()) drawStormy();
+        else drawCar(playerSprite(), player.x, player.y, player.width, player.height, moving && player.grounded, '#ff8000');
         ctx.globalAlpha = 1;
         if (hamOnTop) {
             drawCar(sprites.hamilton, hamilton.x, hamilton.y, player.width, player.height, false, '#d40000');
@@ -5616,7 +5812,7 @@
                 hideRadio();
                 showScreen('modes');
             }
-            else if (e.code === 'Escape' && ['modes', 'how', 'credits', 'board'].some((n) => $('#screen-' + n).classList.contains('active'))) {
+            else if (e.code === 'Escape' && ['modes', 'how', 'credits', 'news', 'board'].some((n) => $('#screen-' + n).classList.contains('active'))) {
                 showScreen('menu');
             }
         }
@@ -5636,6 +5832,7 @@
             case 'modes': refreshBests(); showScreen('modes'); break;
             case 'how': showScreen('how'); break;
             case 'credits': showScreen('credits'); break;
+            case 'news': showScreen('news'); break;
             case 'board': showScreen('board'); showBoard(currentMode); break;
             case 'board-mode': showBoard(el.dataset.mode); break;
             case 'refresh-board': showBoard(boardMode); break;
